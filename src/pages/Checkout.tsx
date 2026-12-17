@@ -246,7 +246,7 @@ const Checkout = () => {
 
       const result = await PaymentService.createOrder({
         Orders: {
-          terminal_id: 1488,
+          terminal_id: 1478,
           // Always send the EUR amount to the payment gateway
           amount: paymentEurPrice.toString(),
           lang: 2,
