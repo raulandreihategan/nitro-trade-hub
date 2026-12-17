@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.12 (cd3cf9e)"
+    PostgrestVersion: "12.2.12"
   }
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
           service_title: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -58,6 +59,7 @@ export type Database = {
           service_id: string
           service_title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -100,6 +102,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string | null
@@ -132,6 +135,7 @@ export type Database = {
           service_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           answer: string
           id?: string
@@ -163,6 +167,7 @@ export type Database = {
           service_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           feature: string
           id?: string
@@ -192,6 +197,7 @@ export type Database = {
           service_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           image_url: string
@@ -227,6 +233,7 @@ export type Database = {
           service_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           best_value?: boolean
           delivery_time?: string | null
@@ -277,6 +284,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_price?: number
           category: string
