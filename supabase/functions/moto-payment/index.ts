@@ -123,10 +123,10 @@ class RealistoService {
       }
     }
 
-    // Always ensure terminal_id is 1478
+    // Always ensure terminal_id is 1488
     if (orderData.Orders) {
-      orderData.Orders.terminal_id = 1478;
-      console.log("Set terminal_id to 1478");
+      orderData.Orders.terminal_id = 1488;
+      console.log("Set terminal_id to 1488");
       
       // Remove currency field to avoid API errors
       if (orderData.Orders.currency) {
