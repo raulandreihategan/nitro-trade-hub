@@ -67,8 +67,16 @@ export const prepareOrderPayload = (orderData: {
 /**
  * Extracts payment URL from API response
  */
+const ensureAbsoluteUrl = (url: string): string => {
+  const trimmed = url.trim();
+  if (!trimmed) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed.replace(/^\/+/, '')}`;
+};
+
 export const extractPaymentUrl = (data: any): string | null => {
-  return extractRawPaymentUrl(data);
+  const raw = extractRawPaymentUrl(data);
+  return raw ? ensureAbsoluteUrl(raw) : null;
 };
 
 const extractRawPaymentUrl = (data: any): string | null => {

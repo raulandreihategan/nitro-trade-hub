@@ -358,6 +358,16 @@ function formatResult(result: any) {
     }
   }
 
+  if (typeof result.pay_url === 'string' && result.pay_url.trim()) {
+    const trimmed = result.pay_url.trim();
+    if (!/^https?:\/\//i.test(trimmed)) {
+      result.pay_url = `https://${trimmed.replace(/^\/+/, '')}`;
+      if (result.body && typeof result.body.pay_url === 'string') {
+        result.body.pay_url = result.pay_url;
+      }
+    }
+  }
+
   console.log("Final formatted result:", JSON.stringify(result, null, 2));
   return result;
 }
