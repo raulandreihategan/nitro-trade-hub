@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { useCart } from '@/contexts/CartContext';
 import { useToast } from "@/hooks/use-toast";
 import { PaymentService } from '@/services/PaymentService';
+import { validatePaymentAmount } from '@/utils/paymentValidation';
 import { supabase } from "@/integrations/supabase/client";
 import { CreditCard, ChevronRight, ChevronLeft, Info, Loader2, AlertCircle } from 'lucide-react';
 import CountrySelect from '@/components/CountrySelect';
@@ -167,11 +168,28 @@ const Checkout = () => {
       });
       return;
     }
+
+    if (!stateParams?.orderId) {
+      const amountValidation = validatePaymentAmount(eurPrice);
+      if (items.length === 0 || !amountValidation.isValid) {
+        const errorMessage = items.length === 0
+          ? 'Your cart is empty. Add a service before proceeding to payment.'
+          : amountValidation.message || 'Please check your order total and try again.';
+        setGeneralError(errorMessage);
+        toast({
+          title: 'Unable to proceed',
+          description: errorMessage,
+          variant: 'destructive'
+        });
+        return;
+      }
+    }
     
     try {
       setIsProcessing(true);
       let orderId = stateParams?.orderId;
       let order;
+      let paymentEurPrice = eurPrice;
       
       if (!orderId) {
         const {
@@ -206,6 +224,11 @@ const Checkout = () => {
         } = await supabase.from('orders').select('*').eq('id', orderId).single();
         if (getOrderError) throw getOrderError;
         order = existingOrder;
+        paymentEurPrice = convertCurrency(Number(existingOrder.total_amount), 'USD', 'EUR');
+        const amountValidation = validatePaymentAmount(paymentEurPrice);
+        if (!amountValidation.isValid) {
+          throw new Error(amountValidation.message);
+        }
       }
       
       const formattedPhone = formatPhoneNumber(formData.phone);
@@ -225,7 +248,7 @@ const Checkout = () => {
         Orders: {
           terminal_id: 1488,
           // Always send the EUR amount to the payment gateway
-          amount: eurPrice.toString(),
+          amount: paymentEurPrice.toString(),
           lang: 2,
           merchant_order_description: orderDescription,
           currency: 'EUR' // Always set currency to EUR

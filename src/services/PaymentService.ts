@@ -1,6 +1,6 @@
 
 import { supabase } from "@/integrations/supabase/client";
-import { cleanCustomerData, validateCountryFormat, formatPhoneNumber, generateMerchantOrderId } from "@/utils/paymentValidation";
+import { cleanCustomerData, validateCountryFormat, formatPhoneNumber, generateMerchantOrderId, validatePaymentAmount } from "@/utils/paymentValidation";
 import { prepareOrderPayload, extractPaymentUrl } from "@/utils/paymentTransform";
 import { handlePaymentError } from "@/utils/paymentErrors";
 import { convertCurrency } from "@/utils/currencyConverter";
@@ -108,6 +108,11 @@ export class PaymentService {
         console.log(`Original currency is EUR, no conversion needed: ${originalAmount} EUR`);
       }
       
+      const amountValidation = validatePaymentAmount(finalAmount);
+      if (!amountValidation.isValid) {
+        throw new Error(amountValidation.message);
+      }
+
       // Update the amount with the final value
       orderData.Orders.amount = finalAmount.toString();
       

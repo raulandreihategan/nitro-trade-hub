@@ -102,6 +102,13 @@ class RealistoService {
     if (!orderData.OrdersApiData) {
       throw new Error("Missing OrdersApiData object in request");
     }
+
+    const amount = Number(orderData.Orders.amount);
+    if (!Number.isFinite(amount) || amount < 0.01) {
+      const error = new Error("Order amount must be at least 0.01 EUR") as Error & { statusCode?: number };
+      error.statusCode = 400;
+      throw error;
+    }
   }
   
   private formatOrderData(orderData: any) {
@@ -171,13 +178,13 @@ class RealistoService {
 
   async createOrder(orderData: any): Promise<any> {
     try {
+      // Reject invalid amounts before authenticating or contacting the provider
+      this.validateOrderData(orderData);
+
       const token = await this.login();
       
       // Log the original data we received from the client
       console.log("Creating order with original data:", JSON.stringify(orderData, null, 2));
-
-      // Ensure we have the exact structure expected by the PHP code
-      this.validateOrderData(orderData);
 
       // Format the order data as needed
       const formattedOrderData = this.formatOrderData(orderData);
@@ -376,7 +383,9 @@ function createErrorResponse(error: any, corsHeaders: Record<string, string>) {
   let errorMessage = error.message || "Operation failed with the Realisto API";
   let errorDetails = "Please check your API credentials and try again";
   
-  if (errorMessage.includes("Invalid API key format") || errorMessage.includes("Invalid API secret format")) {
+  if (errorMessage.includes("Order amount must be")) {
+    errorDetails = "The order total must be at least 0.01 EUR before a payment can be created.";
+  } else if (errorMessage.includes("Invalid API key format") || errorMessage.includes("Invalid API secret format")) {
     errorDetails = "Please ensure your API keys are in the correct format.";
   } else if (errorMessage.includes("Login failed")) {
     errorDetails = "Authentication failed. Please check your API credentials.";
@@ -396,6 +405,6 @@ function createErrorResponse(error: any, corsHeaders: Record<string, string>) {
     details: errorDetails
   }), {
     headers: { ...corsHeaders, "Content-Type": "application/json" },
-    status: 500
+    status: error.statusCode === 400 ? 400 : 500
   });
 }

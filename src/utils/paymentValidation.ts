@@ -26,6 +26,20 @@ export const cleanCustomerData = (customers: Record<string, any>): Record<string
 };
 
 /**
+ * Validates the final EUR amount sent to the payment provider
+ */
+export const validatePaymentAmount = (amount: number): { isValid: boolean; message?: string } => {
+  if (!Number.isFinite(amount) || amount < 0.01) {
+    return {
+      isValid: false,
+      message: 'Order amount must be at least €0.01. Please check your order total and try again.'
+    };
+  }
+
+  return { isValid: true };
+};
+
+/**
  * Validates country format (2-letter ISO country code)
  */
 export const validateCountryFormat = (country: string | undefined): { isValid: boolean; message?: string } => {
